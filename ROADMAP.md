@@ -45,7 +45,7 @@ flips statuses to `accepted`.
 
 ## Phase 1 — Ingestion & storage
 
-### [ ] 1.1 Parsing & validation core
+### [x] 1.1 Parsing & validation core
 **Goal:** The single shared ingestion module (CLAUDE.md rule 5).
 **Deliverables:** `backend/app/ingest/`: three-layer parser
 (batch → logEvents → event JSON), Pydantic models per event type with all

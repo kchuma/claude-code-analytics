@@ -53,3 +53,33 @@ required sections and cross-linked the DuckDB single-writer thread through
 
 **Acceptance is human-only:** reviewer reads all five, retells each in two
 sentences, and flips statuses `proposed` → `accepted`. Awaiting that review.
+
+---
+
+## Step 1.1 — Parsing & validation core
+
+**Built:** the shared, transport-agnostic ingestion core (ADR-0005) in
+`backend/app/ingest/`: `models.py` (Pydantic models per event type, casting
+string attributes to typed columns matching the skill's Section 6 schema, plus the
+raw-event→model registry and a `TABLE_FOR_BODY` router), `parser.py` (three-layer
+batch reader `iter_events_from_batch_line`, the shared `validate_event` core,
+`IngestStats` counters, and `parse_batch_lines`). Malformed input is logged,
+counted, and skipped — never fatal. 11 unit tests cover every event type, casting,
+Trap 4 (`"undefined"` status), Trap 5 (optional size), malformed JSON at both
+layers, unknown types, and a corrupted 10-line sample with exact skip counts.
+
+**Problems / fixes:**
+- Common columns `cli_version` and `os_type` live in `scope`/`resource`, not
+  `attributes`, so the parser passes the whole layer-3 event (not just attributes)
+  into the model builder; the real email comes from `attributes["user.email"]`
+  (Trap 2), deliberately ignoring the always-empty `resource["user.email"]`.
+- Chose Pydantic lax coercion for the string→number/bool casts rather than manual
+  `int()/float()` calls — less code and it handled `"true"/"false"`→bool and the
+  ISO-8601 `...Z` timestamp → tz-aware UTC datetime directly.
+- ruff flagged import ordering after writing; auto-fixed (`ruff check --fix`).
+
+**Acceptance evidence:** `uv run pytest tests/test_ingest.py` → 11 passed; full
+suite 12 passed; ruff + mypy(strict) clean. Corrupted 10-line sample →
+parsed=9, skipped=4 (1 each: malformed batch, malformed message, unknown type,
+validation error), zero exceptions. Real-data smoke on the first 2000 batch lines
+of the reference dataset → 10,926 events parsed across all five types, zero skips.
