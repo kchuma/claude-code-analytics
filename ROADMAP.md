@@ -69,7 +69,7 @@ counts unchanged (idempotency proof). Row counts per event type match the
 generator's printed summary exactly; `SELECT SUM(cost_usd) FROM api_requests`
 matches the generator's "Total simulated cost" to the cent.
 
-### [ ] 1.3 Data quality report & distribution checks
+### [x] 1.3 Data quality report & distribution checks
 **Goal:** Automated proof the ingest is faithful (skill Section 8).
 **Deliverables:** `analytics/quality.py` producing a report: model share,
 tool volume ranking, rejection rate (~2%), Bash success (~93%), business-hours

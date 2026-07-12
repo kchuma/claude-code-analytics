@@ -115,3 +115,30 @@ idempotency, routing, cost sum, naive-UTC timestamp, employee join).
 - **Idempotency:** running the CLI a second time left every count unchanged
   (load 1 == load 2), in 9.0 s.
 - Full suite 18 passed; ruff + mypy(strict) clean.
+
+---
+
+## Step 1.3 — Data-quality report & distribution checks
+
+**Built:** `app/analytics/quality.py` — 12 distribution checks with tolerance
+bands (model share, tool volume ranking, rejection rate, Bash/Read success,
+api-error rate, business-hours share, result-size null share, timestamp bounds,
+null-email count), a `QualityReport` with `all_passed`/`to_dict()` (for the API in
+2.1) and a text formatter, plus a `python -m app.analytics.quality` CLI. 7 tests:
+deterministic mechanics on tiny in-memory data plus a reference-dataset test
+(skipped if the DuckDB file is absent) asserting every band passes in <10 s.
+
+**Problems / fixes:**
+- Skill §8 says "~70% of sessions start 09–17", but the observed share is ~81%.
+  Reason: the generator biases 70% of starts into 9–17 and draws the other 30%
+  uniformly over 24h, ~9/24 of which also land in-hours (0.70 + 0.30·9/24 ≈ 0.81).
+  Set the band to 0.65–0.90 to reflect the true distribution rather than the
+  headline number.
+- Computed business-hours share on `MIN(ts)` per session (session start), not on
+  all events, to match what the generator actually biases.
+
+**Acceptance evidence:** `python -m app.analytics.quality` on the reference DB →
+**all 12 checks PASS in 0.37 s** (haiku 38.96%, sonnet-4-6 2.28%, Read 30.38% /
+Bash 28.53%, rejection 2.01%, Bash success 93.04% (lowest), Read 98.51%, error
+1.15%, business-hours 81.16%, result-size null 70.12%, ts within
+2025-12-03…2026-01-31, null emails 0). Full suite 25 passed; ruff + mypy clean.
