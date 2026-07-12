@@ -58,7 +58,7 @@ unknown event type.
 deliberately corrupted 10-line sample yields correct skip-count and zero
 crashes.
 
-### [ ] 1.2 DuckDB schema & idempotent loader
+### [x] 1.2 DuckDB schema & idempotent loader
 **Goal:** Typed storage exactly per skill Section 6.
 **Deliverables:** schema migration/init module; loader with dedup on
 `log_event_id` (idempotent upsert or anti-join insert); `employees.csv`

@@ -83,3 +83,35 @@ suite 12 passed; ruff + mypy(strict) clean. Corrupted 10-line sample →
 parsed=9, skipped=4 (1 each: malformed batch, malformed message, unknown type,
 validation error), zero exceptions. Real-data smoke on the first 2000 batch lines
 of the reference dataset → 10,926 events parsed across all five types, zero skips.
+
+---
+
+## Step 1.2 — DuckDB schema & idempotent loader
+
+**Built:** `app/db.py` (single-writer connection helper), `app/config.py`
+(env-sourced settings), `app/ingest/schema.py` (the six typed tables from skill
+§6, `log_event_id`/`email` PRIMARY KEYs), `app/ingest/loader.py` (set-based
+idempotent loader, employee loader, count/cost helpers), and `app/ingest/cli.py`
+(`python -m app.ingest.cli --file … --employees …`). 6 loader tests (schema init,
+idempotency, routing, cost sum, naive-UTC timestamp, employee join).
+
+**Problems / fixes (the big one — a real blocker):**
+- First full load took **16 minutes**. Cause: `executemany` with per-row
+  `INSERT … ON CONFLICT DO NOTHING` is ~470 rows/s for 454k rows — the PK index
+  is probed once per row. Fix: buffer rows per table, materialize a pandas
+  DataFrame, and insert **set-based** with an anti-join
+  (`INSERT … SELECT … WHERE NOT EXISTS (…)`). Same idempotency guarantee, but the
+  index is probed in one vectorized pass. Result: **16 min → 11.6 s** (≈85×).
+- Nullable `result_size_bytes` became NaN in a float column and failed the BIGINT
+  cast; fixed by forcing pandas nullable `Int64` so missing → SQL NULL.
+- Timestamps are stored as naive UTC (schema is `TIMESTAMP`, not `TIMESTAMPTZ`);
+  the loader converts the parsed tz-aware UTC value with
+  `.astimezone(UTC).replace(tzinfo=None)`.
+
+**Acceptance evidence (full 521 MB dataset):**
+- Row counts match the generator summary **exactly**: api_requests 118014,
+  api_errors 1362, tool_decisions 151461, tool_results 148418, user_prompts 35173.
+- `SUM(cost_usd)` = **6001.43**, equal to the generator's total to the cent.
+- **Idempotency:** running the CLI a second time left every count unchanged
+  (load 1 == load 2), in 9.0 s.
+- Full suite 18 passed; ruff + mypy(strict) clean.

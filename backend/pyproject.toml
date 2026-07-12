@@ -5,6 +5,9 @@ description = "FastAPI analytics backend for Claude Code telemetry"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115",
+    "duckdb>=1.1",
+    "pydantic-settings>=2.5",
+    "pandas>=2.2",
 ]
 
 [dependency-groups]
@@ -34,3 +37,7 @@ select = ["E", "F", "I", "UP", "B"]
 python_version = "3.12"
 strict = true
 files = ["app"]
+
+[[tool.mypy.overrides]]
+module = ["duckdb.*", "pandas.*"]
+ignore_missing_imports = true
