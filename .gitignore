@@ -1,0 +1,34 @@
+# --- Secrets & local env ---
+.env
+.env.*
+!.env.example
+
+# --- Claude Code local overrides (personal permissions, not a deliverable) ---
+.claude/settings.local.json
+
+# --- Generated telemetry data (a given input; never committed) ---
+# Canonical location plus the generator's default relative dir.
+data/output/
+/output/
+**/output/
+
+# --- Local databases / build artifacts of the pipeline ---
+*.duckdb
+*.duckdb.wal
+
+# --- Python / uv ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- Node / Vite ---
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# --- OS / editor / misc ---
+.DS_Store
+*.zip
