@@ -30,7 +30,7 @@ succeeds in `frontend/`; `git status` clean after
 `python3 data/generate_fake_data.py --num-users 100 --num-sessions 5000 --days 60`
 (output ignored); `.env.example` has a comment per variable.
 
-### [ ] 0.2 Founding ADRs
+### [x] 0.2 Founding ADRs
 **Goal:** Record the pre-made architecture decisions before code exists.
 **Deliverables:** `0001-duckdb-embedded-olap.md` (vs Postgres/Mongo/ClickHouse),
 `0002-no-deep-learning.md` (sklearn/statsmodels vs PyTorch/TF),

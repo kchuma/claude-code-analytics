@@ -36,3 +36,20 @@ Docker deferred to Phases 5–6 where it is first required.
   `"$CLAUDE_PROJECT_DIR/.claude/hooks/..."` so they resolve from any CWD.
   Also gitignored `.claude/settings.local.json` (local permissions, not a
   deliverable).
+
+---
+
+## Step 0.2 — Founding ADRs
+
+**Built:** five Architecture Decision Records under `docs/adr/`, status `proposed`:
+0001 DuckDB embedded OLAP (vs Postgres/Mongo/ClickHouse), 0002 classical ML only
+(no PyTorch/TF), 0003 monorepo + single-command Compose, 0004 Redpanda streaming
+(vs SSE-only; records the DuckDB single-writer consequence), 0005 one ingestion
+module with two entrypoints. Each states context, options, decision, consequences.
+
+**Problems / fixes:** none — documentation-only step. Kept each ADR to the four
+required sections and cross-linked the DuckDB single-writer thread through
+0001 → 0004 → 0005 so the constraint's origin and effects are traceable.
+
+**Acceptance is human-only:** reviewer reads all five, retells each in two
+sentences, and flips statuses `proposed` → `accepted`. Awaiting that review.
