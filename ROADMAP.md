@@ -217,7 +217,7 @@ frontend (built, served), replayer (profile `live`, opt-in:
 documented commands → dashboard with data at `localhost` in under ~3 min.
 Performed twice. This step fails until that's true.
 
-### [ ] 6.2 Documentation set
+### [x] 6.2 Documentation set
 **Deliverables:** README (what/why/quick-start/screenshots), ARCHITECTURE.md
 (diagram: replayer→Redpanda→FastAPI(consumer)→DuckDB→SPA; batch path;
 module map), AI_USAGE.md finalized (per-phase log + planning-chat paragraph +

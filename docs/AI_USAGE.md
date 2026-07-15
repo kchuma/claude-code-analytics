@@ -444,3 +444,38 @@ users, 5000 sessions) and anomalies auto-populated at startup; the SPA served on
 http://localhost:5173 (HTTP 200) and the API on http://localhost:8000. Cold
 no-cache builds are dominated by the ML wheel installs (~a couple of minutes);
 the bundled sample keeps ingest to ~1s so a fresh clone renders quickly.
+
+---
+
+## Development approach & notes (finalization)
+
+**Planning before code.** The agent setup was authored first, during planning:
+`CLAUDE.md` (fixed stack + non-negotiable rules), the `telemetry-dataset` skill
+(schema, three-layer nesting, eight traps, canonical queries), `ROADMAP.md` (a
+step-gated plan tracing every mandatory requirement and all four optional
+enhancements to a step), the `/next-step` and `/review-step` commands, and two
+hooks (protect the raw dataset, lint changed files). This front-loading is what
+let the agent write correct data code on the first try — the traps that usually
+cause bugs (string-typed numbers, the empty `resource` email, rejected tools
+having no result, `"undefined"` status codes) were encoded before any code existed.
+
+**Step-gate workflow.** Work proceeded one roadmap step at a time: restate
+acceptance criteria → implement → run tests + ruff + mypy → verify each criterion
+by execution with pasted evidence → commit. Early steps were human-reviewed and
+approved; the reviewer later delegated approval to the agent to keep momentum,
+while the same verify-by-execution discipline continued.
+
+**Why no subagents / MCP servers.** The work is a single coherent build with tight
+data-contract coupling (the skill's schema threads through parser → loader → API →
+charts). A shared main context preserved that contract better than fanning work out
+to isolated subagents, which would re-derive the same dataset knowledge from cold.
+The dataset is local files, so a custom MCP server added no capability over the
+committed skill + DuckDB. Both remain natural extensions (e.g. a subagent per
+persona view, or an MCP server exposing saved queries) if the project grew.
+
+**Honest limitations.** Cold no-cache Docker builds are dominated by ML wheel
+installs (~a couple of minutes); the bundled sample keeps ingest fast. The forecast
+band is a residual-std normal approximation (Holt-Winters has no native intervals).
+The live "anomaly" flag in the stream is a lightweight cost threshold, distinct
+from the batch IsolationForest detector. Backtest MAPE on the reference series is
+~11%, reported in the UI tooltip.
