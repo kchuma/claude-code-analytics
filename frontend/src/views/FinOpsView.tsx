@@ -70,6 +70,7 @@ export function FinOpsView() {
   const effective = useApi((s) => api.effectiveCost(filters, s), [filters])
   const volume = useApi((s) => api.volumeOverTime(filters, s), [filters])
   const errors = useApi((s) => api.errorByStatus(filters, s), [filters])
+  const anomalies = useApi((s) => api.anomalies(15, s), [])
 
   const lineOpt = (rows: CostPoint[]): EChartsOption => ({
     tooltip: { trigger: 'axis' },
@@ -157,6 +158,43 @@ export function FinOpsView() {
           </AsyncBlock>
         </ChartCard>
       </Stack>
+
+      <ChartCard
+        title="Cost & usage anomalies"
+        subtitle="IsolationForest + robust z-score, per user-day"
+        minWidth={320}
+      >
+        <AsyncBlock state={anomalies} empty={(r) => r.length === 0}>
+          {(rows) => (
+            <Paper variant="outlined" sx={{ mt: 1 }}>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Day</TableCell>
+                    <TableCell>User</TableCell>
+                    <TableCell align="right">Cost</TableCell>
+                    <TableCell align="right">Requests</TableCell>
+                    <TableCell align="right">Errors</TableCell>
+                    <TableCell>Why it's flagged</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {rows.map((r) => (
+                    <TableRow key={`${r.user_email}-${r.day}`}>
+                      <TableCell>{r.day}</TableCell>
+                      <TableCell>{r.user_email}</TableCell>
+                      <TableCell align="right">{formatUsd(r.cost)}</TableCell>
+                      <TableCell align="right">{formatInt(r.requests)}</TableCell>
+                      <TableCell align="right">{formatInt(r.error_count)}</TableCell>
+                      <TableCell>{r.reason}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Paper>
+          )}
+        </AsyncBlock>
+      </ChartCard>
 
       <ChartCard title="Top 10 users by cost" minWidth={320}>
         <AsyncBlock state={topUsers} empty={(r) => r.length === 0}>

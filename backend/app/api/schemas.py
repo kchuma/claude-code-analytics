@@ -212,3 +212,17 @@ class SeasonalityPoint(BaseModel):
     trend: float | None
     seasonal: float | None
     resid: float | None
+
+
+# --- ML: anomalies (4.1) ------------------------------------------------------
+
+
+class AnomalyRow(BaseModel):
+    user_email: str
+    day: date
+    cost: float
+    requests: int
+    error_count: int
+    off_hours_share: float
+    score: float
+    reason: str

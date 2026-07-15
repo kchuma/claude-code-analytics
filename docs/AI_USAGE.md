@@ -297,3 +297,26 @@ same decided/accepted/succeeded numbers verified in 2.2 (succeeded ≤ accepted 
 decided). The heatmap's data is the per-weekday×hour prompt counts, which
 concentrate in 09–17 UTC (business-hours share ~81% from step 1.3). All charts
 carry unit labels.
+
+---
+
+## Step 4.1 — Anomaly detection (optional enhancement)
+
+**Built:** `app/analytics/anomaly.py` — per-user-day features (cost, requests,
+error count, off-hours share), IsolationForest (`random_state=42`) OR-combined
+with a robust median/MAD z-score, persisted to an `anomalies` table with a
+plain-language `reason`; `python -m app.analytics.anomaly` CLI; `/api/v1/ml/
+anomalies` endpoint (reads the table, empty until detection runs); a FinOps
+"Cost & usage anomalies" panel with per-anomaly reasons. ADR-0006. 4 tests.
+
+**Problems / fixes:**
+- mypy `no-any-return` on the numpy z-score expression → annotated the local.
+- Detection writes a derived table, but the API is read-only (single-writer,
+  ADR-0001); detection therefore runs as a separate writer step (CLI now, backend
+  startup in Phase 6) and the endpoint only reads.
+
+**Acceptance evidence:** deterministic (fixed seed — re-running gives identical
+scores/count, tested); an injected synthetic spike is flagged (tested). On the
+real DB it flags 299 user-days; the top ones are unmistakably unusual — e.g.
+2026-01-17 morgan.kim 351 requests (+14.9σ), $19.02 (+15.3σ). Full backend suite
+63 passed; ruff + mypy clean; frontend build + 5 tests green.

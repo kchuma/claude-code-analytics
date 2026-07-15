@@ -182,6 +182,17 @@ export interface SeasonalityPoint {
   resid: number | null
 }
 
+export interface AnomalyRow {
+  user_email: string
+  day: string
+  cost: number
+  requests: number
+  error_count: number
+  off_hours_share: number
+  score: number
+  reason: string
+}
+
 export interface Filters {
   from?: string
   to?: string

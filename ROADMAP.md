@@ -152,7 +152,7 @@ cross-check; all charts labeled with units.
 
 ## Phase 4 — ML  (Optional enhancements: anomaly detection + predictive)
 
-### [ ] 4.1 Anomaly detection
+### [x] 4.1 Anomaly detection
 **Goal:** Per-user daily cost/usage anomalies.
 **Deliverables:** `analytics/anomaly.py`: feature build (per user-day: cost,
 requests, error count, off-hours share), IsolationForest + a simple robust

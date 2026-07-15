@@ -3,6 +3,7 @@
 import type {
   ActiveUsersPoint,
   AdoptionRow,
+  AnomalyRow,
   CacheEfficiency,
   CliVersionRow,
   CostByRow,
@@ -127,4 +128,7 @@ export const api = {
     apiGet<PracticeCostRow[]>('/stats/practice-cost-comparison', f, {}, s),
   costSeasonality: (f: Filters, s?: AbortSignal) =>
     apiGet<SeasonalityPoint[]>('/stats/cost-seasonality', f, {}, s),
+
+  anomalies: (limit: number, s?: AbortSignal) =>
+    apiGet<AnomalyRow[]>('/ml/anomalies', {}, { limit }, s),
 }
