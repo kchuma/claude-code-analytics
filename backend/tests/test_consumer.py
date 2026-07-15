@@ -95,12 +95,14 @@ def test_live_stats_resets_cost_on_new_day() -> None:
 
 
 def test_stream_payload_disabled_and_live() -> None:
-    assert build_payload(None)["streaming"] is False
+    assert build_payload(None, False)["streaming"] is False
     stats = LiveStats()
     rec = handle_message(message("e1", "claude_code.api_request", API_REQ), IngestStats())
     assert rec is not None
     stats.record(rec)
-    live_payload = build_payload(stats)
+    # disabled overrides even when stats exist (batch mode)
+    assert build_payload(stats, False)["streaming"] is False
+    live_payload = build_payload(stats, True)
     assert live_payload["streaming"] is True
     assert live_payload["events_total"] == 1
 

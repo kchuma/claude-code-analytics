@@ -32,6 +32,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     con = connect(settings.duckdb_path, read_only=not settings.stream_enabled)
     app.state.db = con
     app.state.live_stats = LiveStats()
+    app.state.stream_enabled = settings.stream_enabled
 
     stop: threading.Event | None = None
     worker: threading.Thread | None = None

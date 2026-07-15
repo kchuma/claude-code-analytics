@@ -78,8 +78,10 @@ export function LiveView() {
       </Stack>
 
       <Typography variant="caption" color="text.secondary">
-        Start the stream with <code>docker compose --profile live up</code> (or
-        STREAM_ENABLED=1 plus the replayer), then watch these numbers move.
+        Start the stream with <code>make up-live</code> (=&nbsp;
+        <code>STREAM_ENABLED=1 docker compose --profile live up</code>), then watch
+        these numbers move. Plain <code>docker compose --profile live up</code>
+        runs the broker + replayer but keeps the API in read-only batch mode.
       </Typography>
     </Stack>
   )
