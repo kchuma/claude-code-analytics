@@ -1,0 +1,15 @@
+# Keep the build context small and free of secrets/large data.
+.git
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/dist
+data/output
+*.duckdb
+*.duckdb.wal
+.env
+**/*.zip
+.DS_Store

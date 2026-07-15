@@ -343,3 +343,29 @@ the tooltip. 5 tests.
 carries the weekly structure (e.g. 2026-02-01 ≈ $101, band ±$32). Tests assert
 band ordering (lower ≤ forecast ≤ upper), seasonality spread, and a reasonable
 MAPE. Backend 68 tests; ruff + mypy clean; frontend build + 5 tests green.
+
+---
+
+## Step 5.1 — Redpanda + replayer (optional: streaming)
+
+**Built:** `docker-compose.yml` with a single-node Redpanda (dev-container, health-
+checked) and a `replayer` service (profile `live`); `backend/Dockerfile` (uv-based)
+and root `.dockerignore` (excludes the 521 MB dataset + venvs from the build
+context); `app/streaming/replayer.py` — reuses the shared parser to flatten JSONL
+to layer-3 events and publishes each to `telemetry.events`, keyed by
+`logEvents[].id` with the id carried as `_id`, time-compressed via `REPLAY_SPEED`.
+Added `confluent-kafka`. 4 pure tests (message shape, delay scaling/clamping).
+
+**Problems / fixes:**
+- The build context is the repo root, which contains the 521 MB dataset —
+  `.dockerignore` excludes `data/output` (and node_modules/.venv) so builds stay
+  fast and small.
+- Split the replayer into pure functions (`iter_stream_messages`,
+  `compute_wall_delay`) with the `confluent_kafka.Producer` imported lazily inside
+  `run()`, so unit tests need no broker.
+
+**Acceptance evidence:** `docker compose up -d redpanda` → healthy; replaying 300
+events (local) then 500 via the **compose replayer service** (built image →
+`redpanda:9092`) left the topic at high-watermark 800; `rpk topic consume
+telemetry.events` shows valid layer-3 JSON keyed by log id with `_id` present.
+Backend 72 tests; ruff + mypy clean.

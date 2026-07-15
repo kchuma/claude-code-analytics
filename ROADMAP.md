@@ -175,7 +175,7 @@ the UI tooltip; forecast visibly tracks the weekday/weekend pattern.
 
 ## Phase 5 — Real-time streaming  (Optional enhancement: streaming)
 
-### [ ] 5.1 Redpanda + replayer
+### [x] 5.1 Redpanda + replayer
 **Goal:** Simulated live event source (source is simulated; the pipeline is real).
 **Deliverables:** Redpanda service in compose (healthcheck, single node);
 replayer service: reads JSONL, flattens to layer-3 events, publishes to topic

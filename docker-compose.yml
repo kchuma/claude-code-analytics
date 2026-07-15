@@ -1,0 +1,43 @@
+# Streaming stack. The batch pipeline + API + frontend are added in step 6.1.
+# Redpanda is always available; the replayer is opt-in via the `live` profile:
+#   docker compose up redpanda
+#   docker compose --profile live up            # adds the replayer
+
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.3.1
+    container_name: telemetry-redpanda
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --default-log-level=warn
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "19092:19092" # host-facing Kafka listener (local clients use localhost:19092)
+      - "9644:9644" # admin API
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  replayer:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: telemetry-replayer
+    command: ["python", "-m", "app.streaming.replayer", "--bootstrap", "redpanda:9092"]
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    environment:
+      - KAFKA_BOOTSTRAP=redpanda:9092
+      - KAFKA_TOPIC=telemetry.events
+      - REPLAY_SPEED=${REPLAY_SPEED:-30}
+      - DATA_DIR=/app/data/output
+    volumes:
+      - ./data/output:/app/data/output:ro
+    profiles: ["live"]

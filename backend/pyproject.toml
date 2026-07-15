@@ -13,6 +13,7 @@ dependencies = [
     "scipy>=1.13",
     "statsmodels>=0.14",
     "scikit-learn>=1.5",
+    "confluent-kafka>=2.5",
 ]
 
 [dependency-groups]
@@ -49,5 +50,5 @@ strict = true
 files = ["app"]
 
 [[tool.mypy.overrides]]
-module = ["duckdb.*", "pandas.*", "scipy.*", "statsmodels.*", "sklearn.*"]
+module = ["duckdb.*", "pandas.*", "scipy.*", "statsmodels.*", "sklearn.*", "confluent_kafka.*"]
 ignore_missing_imports = true
