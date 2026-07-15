@@ -120,7 +120,7 @@ confirms lognormal shape visible in prompt-length histogram bins.
 
 ## Phase 3 — Dashboard frontend
 
-### [ ] 3.1 App shell & API layer
+### [x] 3.1 App shell & API layer
 **Goal:** Navigable SPA with typed API client.
 **Deliverables:** MUI layout (sidebar: Manager / FinOps / DevEx / Live),
 global filter bar (date range, practice, level, location) wired to all views,

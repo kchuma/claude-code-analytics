@@ -221,3 +221,29 @@ scipy + statsmodels (ADR-0002: classical only). 12 tests (6 pure + 6 endpoint).
 genuine finding that seniority does not predict spend). The prompt-length
 **log-scale histogram is bell-shaped** on real data (peak in the 38–432 bin),
 confirming the lognormal distribution. 58 tests pass; ruff + mypy(strict) clean.
+
+---
+
+## Step 3.1 — Frontend app shell & typed API layer
+
+**Built:** React + Vite + MUI SPA scaffold. `src/api/types.ts` (TS mirror of every
+Pydantic model), `src/api/client.ts` (typed `api.*` client + `buildQuery`,
+`ApiError`), `src/hooks/useApi.ts` (loading/error/data with abort-on-unmount),
+`src/state/filters.tsx` (global filter context), `src/components/`
+(AppLayout with sidebar Manager/FinOps/DevEx/Live + theme toggle, FilterBar
+sourced from `/meta`, AsyncBlock, StatTile), and four views (data-driven tables
+for now; charts land in 3.2/3.3). Light/dark follows `prefers-color-scheme` with a
+toggle. 5 Vitest tests.
+
+**Problems / fixes (MUI 9 / new template):**
+- `TextField InputLabelProps` was removed in MUI 9 → use `slotProps.inputLabel`.
+- `Stack` no longer takes `flexWrap` as a prop → moved to `sx`.
+- The tsconfig enables `erasableSyntaxOnly`, which forbids TS parameter properties
+  (`constructor(public status)`) → declared the field explicitly.
+- `Filters` (an interface) isn't assignable to `Record<string, QueryValue>`;
+  reworked `apiGet` to copy filter entries into a fresh params record.
+
+**Acceptance evidence:** `npm run build` clean (tsc strict, no `any`); 5 tests pass
+including one that stubs `fetch` to reject and asserts an error `alert` renders
+(degrades, never blank). Filter changes refetch because every view's `useApi`
+depends on the filters object, which the context replaces on change.
