@@ -9,6 +9,9 @@ dependencies = [
     "duckdb>=1.1",
     "pydantic-settings>=2.5",
     "pandas>=2.2",
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "statsmodels>=0.14",
 ]
 
 [dependency-groups]
@@ -45,5 +48,5 @@ strict = true
 files = ["app"]
 
 [[tool.mypy.overrides]]
-module = ["duckdb.*", "pandas.*"]
+module = ["duckdb.*", "pandas.*", "scipy.*", "statsmodels.*"]
 ignore_missing_imports = true

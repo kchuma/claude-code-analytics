@@ -172,3 +172,43 @@ class HeatmapCell(BaseModel):
     dow: int  # 0=Sunday .. 6=Saturday (DuckDB dayofweek)
     hour: int
     prompts: int
+
+
+# --- Advanced statistics (2.3) ------------------------------------------------
+
+
+class HistogramBin(BaseModel):
+    lo: float
+    hi: float
+    count: int
+
+
+class Histogram(BaseModel):
+    metric: str
+    scale: str
+    count: int
+    bins: list[HistogramBin]
+
+
+class LevelCorrelation(BaseModel):
+    metric: str
+    coefficient: float
+    p_value: float
+    n: int
+    note: str
+
+
+class PracticeCostRow(BaseModel):
+    practice: str
+    n_users: int
+    mean_cost_per_user: float
+    ci_low: float
+    ci_high: float
+
+
+class SeasonalityPoint(BaseModel):
+    day: date
+    observed: float
+    trend: float | None
+    seasonal: float | None
+    resid: float | None

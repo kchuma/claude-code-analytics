@@ -107,7 +107,7 @@ results verified by hand-run SQL; invalid date params → 422 not 500.
 every tool, `succeeded ≤ accepted ≤ decided`; percentile endpoints return
 p50/p90/p99.
 
-### [ ] 2.3 Advanced statistics endpoints  (Optional enhancement: advanced stats)
+### [x] 2.3 Advanced statistics endpoints  (Optional enhancement: advanced stats)
 **Goal:** The stats deep-dive layer.
 **Deliverables:** distribution endpoints (histogram bins for tokens,
 duration, prompt_length), level-vs-usage correlation (Spearman via scipy),

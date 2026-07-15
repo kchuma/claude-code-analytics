@@ -197,3 +197,27 @@ with `need_employee_join` so grouping by an employee attribute forces the join.
 invariant `succeeded ≤ accepted ≤ decided` holds for **every tool on the real
 dataset** (e.g. Read 44406≤45077≤46015, Bash 39385≤42332≤43214). Percentile
 endpoints return p50/p90/p99.
+
+---
+
+## Step 2.3 — Advanced statistics endpoints (optional enhancement)
+
+**Built:** `app/analytics/stats.py` (pure, testable helpers — histogram with
+optional log bins, Spearman, t-based mean CI, weekly seasonal decomposition) and
+`app/api/routes/stats.py` exposing `/stats/histogram`
+(prompt_length/duration/tokens/cost, linear or log), `/stats/correlation/
+level-usage` (Spearman), `/stats/practice-cost-comparison` (mean cost per user +
+95% CI), `/stats/cost-seasonality` (statsmodels period-7 decomposition). Added
+scipy + statsmodels (ADR-0002: classical only). 12 tests (6 pure + 6 endpoint).
+
+**Problems / fixes:**
+- mypy flagged `list[int]` passed where `list[float]` expected (list is
+  invariant); cast level ordinals to float at the call site.
+- Kept stats math in a DB-free module so it unit-tests on plain arrays; routes
+  only fetch raw values and delegate.
+
+**Acceptance evidence:** correlation endpoint returns coefficient + p-value
+(live on real data: level vs per-user cost Spearman −0.152, p=0.13, n=100 — a
+genuine finding that seniority does not predict spend). The prompt-length
+**log-scale histogram is bell-shaped** on real data (peak in the 38–432 bin),
+confirming the lognormal distribution. 58 tests pass; ruff + mypy(strict) clean.
