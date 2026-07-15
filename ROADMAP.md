@@ -82,7 +82,7 @@ dataset; human spot-checks two numbers by hand against raw JSONL.
 
 ## Phase 2 — Analytics API
 
-### [ ] 2.1 API skeleton & core metrics
+### [x] 2.1 API skeleton & core metrics
 **Goal:** FastAPI app with the metric endpoints all dashboards share.
 **Deliverables:** app factory, DuckDB connection lifecycle (single writer),
 `/api/v1/health`, `/api/v1/meta` (date range, totals), global filter params

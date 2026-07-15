@@ -142,3 +142,34 @@ deterministic mechanics on tiny in-memory data plus a reference-dataset test
 Bash 28.53%, rejection 2.01%, Bash success 93.04% (lowest), Read 98.51%, error
 1.15%, business-hours 81.16%, result-size null 70.12%, ts within
 2025-12-03…2026-01-31, null emails 0). Full suite 25 passed; ruff + mypy clean.
+
+---
+
+## Step 2.1 — API skeleton & core metrics
+
+**Built:** FastAPI app factory with a lifespan that opens one read-only DuckDB
+connection (single-writer, ADR-0001) and hands out per-request cursors; a shared
+`Filters` layer (`from`/`to`/`practice`/`level`/`location`/`model`) whose
+`where_and_join` builds JOIN/WHERE fragments uniformly (employee join on the
+attributes email, Trap 2); typed Pydantic response models; a structured 500
+handler. Endpoints under `/api/v1`: `health`, `meta`, and `metrics/`
+{cost-by-model, cost-over-time, cache-efficiency, volume-over-time}. `app/main.py`
+is the uvicorn entrypoint. 8 async tests (httpx AsyncClient) incl. two hand-SQL
+cross-checks and the 422 case.
+
+**Problems / fixes:**
+- ruff `B008` flagged FastAPI's `Depends()/Query()` in argument defaults — that is
+  the framework's intended idiom, so ignored `B008` globally (documented in
+  pyproject).
+- Reused one connection across async requests safely by handing each request a
+  `.cursor()` rather than sharing the raw connection.
+
+**Acceptance evidence (live server on the real 521 MB DB):**
+- `/docs` → 200; `/openapi.json` lists all six endpoints (asserted in tests).
+- **Hand-SQL cross-checks match exactly:** `cost-by-model` (per-model count+cost)
+  and `cache-efficiency` (opus-4-6 share 0.995243) equal direct DuckDB queries.
+- Invalid `from=banana` → **422** (live), not 500.
+- `meta` totals match: 118014 requests, 1362 errors, cost 6001.43, 100 users,
+  5000 sessions. Full suite 33 passed; ruff + mypy(strict) clean.
+- Early product insight surfaced: Opus models are ~71% of spend while Haiku has
+  the most requests but the least cost.
