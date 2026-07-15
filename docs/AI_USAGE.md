@@ -479,3 +479,13 @@ band is a residual-std normal approximation (Holt-Winters has no native interval
 The live "anomaly" flag in the stream is a lightweight cost threshold, distinct
 from the batch IsolationForest detector. Backtest MAPE on the reference series is
 ~11%, reported in the UI tooltip.
+
+---
+
+## Step 6.2 / 6.3 — Documentation & presentation
+
+**Built:** the full README (quick-start, dashboards table, findings, layout, agent
+setup), `docs/ARCHITECTURE.md`, the ADR index, AI_USAGE finalization, and
+`docs/PRESENTATION.md` (12-slide deck: problem → data → architecture → agent setup
+with a before/after → pipeline → API → dashboards → findings → ML → live demo
+script → what I'd do differently → run). No code changes.

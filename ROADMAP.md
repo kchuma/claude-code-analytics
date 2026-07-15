@@ -226,7 +226,7 @@ why-no-subagents note), ADR index, final ADR status pass.
 data flow after README+ARCHITECTURE only; every README command copy-pastes
 successfully.
 
-### [ ] 6.3 Presentation
+### [x] 6.3 Presentation
 **Deliverables:** short deck (10–12 slides): problem → architecture →
 agent setup & how it was tuned (CLAUDE.md/skill/commands/hooks, with one
 concrete before/after example) → key findings (from Insights panels) →
