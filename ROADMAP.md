@@ -129,7 +129,7 @@ dark/light per MUI defaults.
 **Acceptance:** `npm run build` clean, no `any`; filter change refetches all
 visible charts; killing the backend shows error states, not blank screens.
 
-### [ ] 3.2 Manager & FinOps views
+### [x] 3.2 Manager & FinOps views
 **Deliverables:** Manager: adoption trend, practice/level breakdown bars,
 active-user tiles, terminal share donut. FinOps: daily cost line with model
 split, cost-by-practice, top-10 users table, cache-savings tile, error-rate

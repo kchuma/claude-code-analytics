@@ -247,3 +247,32 @@ toggle. 5 Vitest tests.
 including one that stubs `fetch` to reject and asserts an error `alert` renders
 (degrades, never blank). Filter changes refetch because every view's `useApi`
 depends on the filters object, which the context replaces on change.
+
+---
+
+## Step 3.2 — Manager & FinOps views (charts + Key Insights)
+
+**Built:** ECharts primitives (`EChart` theme-aware wrapper, `ChartCard`,
+`InsightsPanel`, `utils/chart.ts`). Manager view: active-users line, editor-share
+donut, cost-by-practice + requests-by-level bars, KPI tiles, and an auto-computed
+Key Insights panel. FinOps view: daily-cost line, cost-by-model donut,
+cost-by-practice bar, error-rate line, top-10-users table, cache-savings tiles,
+and its own insights. Added CORS middleware to the backend (config `CORS_ORIGINS`)
+so the SPA can call the API cross-origin.
+
+**Problems / fixes:**
+- `echarts-for-react` imports `tslib`, which wasn't hoisted → rolldown failed to
+  resolve it. Installed `tslib`.
+- The ECharts bundle tripped Vite's 500 kB chunk warning; raised
+  `chunkSizeWarningLimit` (intentionally one bundle for a single-page app).
+- The unreachable-backend test now finds *multiple* error alerts (every chart
+  degrades independently) → switched to `findAllByRole('alert')`.
+- Realized the browser would be blocked by CORS (SPA on :5173 → API on :8000);
+  added `CORSMiddleware` before shipping the views.
+
+**Acceptance evidence:** `npm run build` clean; 5 Vitest pass. Insights are
+computed from the same API rows the tiles render (numbers match by construction)
+and recompute when filters change (each `useApi` depends on the filters object).
+Live smoke on the real DB: adoption (ML Eng $1475 top), top spender
+blake.kim@example.com $94.44, error mix {undefined 774, 429 299, 400 172, …},
+CORS header present. Backend 59 tests, ruff + mypy clean.

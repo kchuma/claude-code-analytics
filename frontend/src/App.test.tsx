@@ -45,6 +45,7 @@ describe('App', () => {
     )
     render(<App />)
     // MUI Alert renders role="alert"; the view degrades instead of going blank.
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    const alerts = await screen.findAllByRole('alert')
+    expect(alerts.length).toBeGreaterThan(0)
   })
 })

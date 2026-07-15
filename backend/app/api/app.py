@@ -11,6 +11,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import register_error_handlers
 from app.api.routes import devex, finops, manager, meta, metrics, stats
@@ -37,6 +38,12 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     register_error_handlers(app)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=get_settings().cors_origin_list(),
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     app.include_router(meta.router, prefix=API_PREFIX)
     app.include_router(metrics.router, prefix=API_PREFIX)
     app.include_router(manager.router, prefix=API_PREFIX)

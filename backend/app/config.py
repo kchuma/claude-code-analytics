@@ -16,6 +16,11 @@ class Settings(BaseSettings):
 
     duckdb_path: str = "data/telemetry.duckdb"
     data_dir: str = "data/output"
+    # Comma-separated allowed CORS origins for the SPA ("*" allows any).
+    cors_origins: str = "*"
+
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
 
 @lru_cache

@@ -130,6 +130,11 @@ async def test_invalid_date_returns_422(client: AsyncClient) -> None:
     assert resp.status_code == 422
 
 
+async def test_cors_header_present(client: AsyncClient) -> None:
+    resp = await client.get("/api/v1/health", headers={"Origin": "http://localhost:5173"})
+    assert resp.headers.get("access-control-allow-origin") in ("*", "http://localhost:5173")
+
+
 async def test_openapi_lists_all_endpoints(client: AsyncClient) -> None:
     paths = (await client.get("/openapi.json")).json()["paths"]
     for path in (
