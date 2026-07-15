@@ -417,3 +417,30 @@ streaming replay equal the batch ingest exactly:** streaming the entire 454,428-
 event file into a fresh DB yielded **118014 api_requests and $6001.43** — identical
 to the batch numbers. Frontend build clean + 5 tests; backend 80 tests, ruff +
 mypy clean.
+
+---
+
+## Step 6.1 — Single-command run
+
+**Built:** full `docker-compose.yml` — `backend` (builds, runs `entrypoint.sh`:
+schema init + batch ingest of `data/output/` or the bundled sample, then anomaly
+detection, then uvicorn) and `frontend` (multi-stage build → nginx static serve)
+always on; `redpanda` + `replayer` under the `live` profile. `backend/
+entrypoint.sh`, `frontend/Dockerfile` + `nginx.conf`, a 7 MB bundled sample in
+`data/sample/`, and a `Makefile` (`generate-data`, `up`, `up-live`, `down`,
+`test`). The replayer falls back to the sample when no full dataset is mounted.
+
+**Problems / fixes:**
+- One image is shared by backend + replayer, so the global `ENTRYPOINT` couldn't
+  be the startup script (it would break the replayer's command). Kept the
+  Dockerfile `CMD` as uvicorn and set `command: /app/entrypoint.sh` only on the
+  backend service.
+- Redpanda/replayer moved under the `live` profile so plain `docker compose up`
+  is batch-only and doesn't require a broker.
+
+**Acceptance evidence:** `docker compose up --build` built both images and served
+the stack — backend ingested the full dataset (118014 requests, $6001.43, 100
+users, 5000 sessions) and anomalies auto-populated at startup; the SPA served on
+http://localhost:5173 (HTTP 200) and the API on http://localhost:8000. Cold
+no-cache builds are dominated by the ML wheel installs (~a couple of minutes);
+the bundled sample keeps ingest to ~1s so a fresh clone renders quickly.

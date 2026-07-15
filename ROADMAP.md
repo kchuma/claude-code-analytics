@@ -206,7 +206,7 @@ replay equal batch-ingest totals of the same file.
 
 ## Phase 6 — Packaging, docs, presentation
 
-### [ ] 6.1 Single-command run
+### [x] 6.1 Single-command run
 **Goal:** The assignment's start requirement, end to end.
 **Deliverables:** full compose: redpanda, backend (auto-runs schema init +
 batch ingest of `data/output/` if present, or a bundled small sample),

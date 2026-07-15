@@ -1,12 +1,51 @@
-# Streaming stack. The batch pipeline + API + frontend are added in step 6.1.
-# Redpanda is always available; the replayer is opt-in via the `live` profile:
-#   docker compose up redpanda
-#   docker compose --profile live up            # adds the replayer
+# Full stack. Two modes:
+#   docker compose up --build                          # batch: backend + frontend
+#   STREAM_ENABLED=1 docker compose --profile live up --build   # + Redpanda + replayer
+#
+# The backend ingests data/output/ if mounted, else a bundled sample, then serves
+# the API. The frontend is built and served static by nginx.
 
 services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: telemetry-backend
+    command: ["/app/entrypoint.sh"]
+    ports:
+      - "8000:8000"
+    environment:
+      - DUCKDB_PATH=/app/data/telemetry.duckdb
+      - DATA_DIR=/app/data/output
+      - CORS_ORIGINS=*
+      - KAFKA_BOOTSTRAP=redpanda:9092
+      - KAFKA_TOPIC=telemetry.events
+      - KAFKA_GROUP_ID=telemetry-consumer
+      - STREAM_ENABLED=${STREAM_ENABLED:-0}
+    volumes:
+      - ./data/output:/app/data/output:ro
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000/api/v1
+    container_name: telemetry-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
   redpanda:
     image: redpandadata/redpanda:v24.3.1
     container_name: telemetry-redpanda
+    profiles: ["live"]
     command:
       - redpanda
       - start
@@ -16,8 +55,8 @@ services:
       - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
       - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
     ports:
-      - "19092:19092" # host-facing Kafka listener (local clients use localhost:19092)
-      - "9644:9644" # admin API
+      - "19092:19092"
+      - "9644:9644"
     healthcheck:
       test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
       interval: 5s
@@ -29,6 +68,7 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     container_name: telemetry-replayer
+    profiles: ["live"]
     command: ["python", "-m", "app.streaming.replayer", "--bootstrap", "redpanda:9092"]
     depends_on:
       redpanda:
@@ -40,4 +80,3 @@ services:
       - DATA_DIR=/app/data/output
     volumes:
       - ./data/output:/app/data/output:ro
-    profiles: ["live"]

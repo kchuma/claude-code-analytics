@@ -17,6 +17,7 @@ import logging
 import time
 from collections.abc import Iterable, Iterator
 from datetime import datetime
+from pathlib import Path
 
 from app.config import get_settings
 from app.ingest.models import Json
@@ -101,7 +102,17 @@ def main() -> int:
     parser.add_argument("--skip", type=int, default=0)
     args = parser.parse_args()
 
-    run(args.file, args.bootstrap, args.topic, args.speed, limit=args.limit, skip=args.skip)
+    # Fall back to the bundled sample if the configured file is absent.
+    file = args.file
+    samples = ("data/sample/telemetry_logs.jsonl", "/app/data/sample/telemetry_logs.jsonl")
+    if not Path(file).exists():
+        for candidate in samples:
+            if Path(candidate).exists():
+                logger.warning("file %s not found; using bundled sample %s", args.file, candidate)
+                file = candidate
+                break
+
+    run(file, args.bootstrap, args.topic, args.speed, limit=args.limit, skip=args.skip)
     return 0
 
 

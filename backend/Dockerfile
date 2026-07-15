@@ -15,6 +15,12 @@ COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
 RUN uv sync --frozen --no-dev
 
 COPY backend/app ./app
+COPY backend/entrypoint.sh ./entrypoint.sh
+COPY data/sample ./data/sample
+RUN chmod +x ./entrypoint.sh
 
 EXPOSE 8000
+# Default command serves the API; the compose `backend` service overrides this
+# with entrypoint.sh (ingest + detect + serve). The replayer service overrides
+# it with the replayer module.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
