@@ -173,3 +173,27 @@ cross-checks and the 422 case.
   5000 sessions. Full suite 33 passed; ruff + mypy(strict) clean.
 - Early product insight surfaced: Opus models are ~71% of spend while Haiku has
   the most requests but the least cost.
+
+---
+
+## Step 2.2 — Persona endpoints
+
+**Built:** three routers under `/api/v1`. Manager: `adoption` (by
+practice/level/location), `active-users-over-time`, `sessions-per-user`,
+`terminal-share`, `cli-version-share`. FinOps: `cost-by` (practice/level/user,
+top-N), `effective-cost` (cache-savings estimate — assumes cache read ≈ 10% of a
+fresh input token), `error-by-status`. DevEx: `tool-funnel` (respects Trap 3),
+`tool-success` (rate + p50/p90/p99 via `quantile_cont`), `rejection-sources`,
+`session-depth`, `prompt-length`, `activity-heatmap`. Extended `where_and_join`
+with `need_employee_join` so grouping by an employee attribute forces the join.
+13 tests.
+
+**Problems / fixes:**
+- The funnel must not inner-join decisions to results (Trap 3: rejects have no
+  result). Computed decided/accepted from `tool_decisions` and succeeded from
+  `tool_results` as independent aggregates, merged in Python.
+
+**Acceptance evidence:** 46 tests pass; ruff + mypy(strict) clean. Funnel
+invariant `succeeded ≤ accepted ≤ decided` holds for **every tool on the real
+dataset** (e.g. Read 44406≤45077≤46015, Bash 39385≤42332≤43214). Percentile
+endpoints return p50/p90/p99.

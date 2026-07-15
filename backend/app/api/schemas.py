@@ -62,3 +62,113 @@ class VolumePoint(BaseModel):
 class ErrorResponse(BaseModel):
     error: str
     detail: str
+
+
+# --- Manager persona ----------------------------------------------------------
+
+
+class AdoptionRow(BaseModel):
+    group: str
+    users: int
+    requests: int
+    cost_usd: float
+
+
+class ActiveUsersPoint(BaseModel):
+    day: date
+    active_users: int
+
+
+class SessionsPerUserRow(BaseModel):
+    user_email: str
+    sessions: int
+    requests: int
+    cost_usd: float
+
+
+class TerminalRow(BaseModel):
+    terminal_type: str
+    users: int
+    requests: int
+
+
+class CliVersionRow(BaseModel):
+    cli_version: str
+    requests: int
+
+
+# --- FinOps persona -----------------------------------------------------------
+
+
+class CostByRow(BaseModel):
+    group: str
+    cost_usd: float
+    requests: int
+
+
+class EffectiveCost(BaseModel):
+    """Cache-savings estimate. Assumes a cache-read token bills at ~10% of a fresh
+    input token; `est_input_saved_pct` is the input-equivalent fraction avoided."""
+
+    effective_cost_usd: float
+    cache_read_tokens: int
+    input_tokens: int
+    cache_read_share: float
+    est_input_saved_pct: float
+
+
+class ErrorByStatusRow(BaseModel):
+    status_code: str
+    count: int
+
+
+# --- DevEx persona ------------------------------------------------------------
+
+
+class ToolFunnelRow(BaseModel):
+    tool_name: str
+    decided: int
+    accepted: int
+    succeeded: int
+
+
+class ToolSuccessRow(BaseModel):
+    tool_name: str
+    results: int
+    success_rate: float
+    p50_ms: float
+    p90_ms: float
+    p99_ms: float
+
+
+class RejectionSourceRow(BaseModel):
+    source: str
+    count: int
+
+
+class DepthBin(BaseModel):
+    turns: int
+    sessions: int
+
+
+class SessionDepth(BaseModel):
+    p50: float
+    p90: float
+    p99: float
+    max: int
+    histogram: list[DepthBin]
+
+
+class PromptLength(BaseModel):
+    count: int
+    p50: float
+    p90: float
+    p99: float
+    min: int
+    max: int
+
+
+class HeatmapCell(BaseModel):
+    dow: int  # 0=Sunday .. 6=Saturday (DuckDB dayofweek)
+    hour: int
+    prompts: int

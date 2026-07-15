@@ -39,9 +39,13 @@ def get_filters(
 
 
 def where_and_join(
-    filters: Filters, alias: str, *, has_model: bool = False
+    filters: Filters, alias: str, *, has_model: bool = False, need_employee_join: bool = False
 ) -> tuple[str, str, list[Any]]:
-    """Return (join_sql, where_sql, params) for a fact table aliased as `alias`."""
+    """Return (join_sql, where_sql, params) for a fact table aliased as `alias`.
+
+    `need_employee_join` forces the employee join even when no employee filter is
+    set — used when an endpoint GROUPs BY an employee attribute.
+    """
     joins: list[str] = []
     clauses: list[str] = []
     params: list[Any] = []
@@ -54,7 +58,7 @@ def where_and_join(
         clauses.append(f"{alias}.ts < ?")
         params.append(datetime.combine(filters.date_to + timedelta(days=1), time.min))
 
-    if filters.practice or filters.level or filters.location:
+    if filters.practice or filters.level or filters.location or need_employee_join:
         joins.append(f"JOIN employees emp ON emp.email = {alias}.user_email")
         for column, value in (
             ("practice", filters.practice),

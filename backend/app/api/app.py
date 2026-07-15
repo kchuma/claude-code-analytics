@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.errors import register_error_handlers
-from app.api.routes import meta, metrics
+from app.api.routes import devex, finops, manager, meta, metrics
 from app.config import get_settings
 from app.db import connect
 
@@ -39,4 +39,7 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(meta.router, prefix=API_PREFIX)
     app.include_router(metrics.router, prefix=API_PREFIX)
+    app.include_router(manager.router, prefix=API_PREFIX)
+    app.include_router(finops.router, prefix=API_PREFIX)
+    app.include_router(devex.router, prefix=API_PREFIX)
     return app

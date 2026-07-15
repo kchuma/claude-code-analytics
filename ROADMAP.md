@@ -93,7 +93,7 @@ returning structured errors. Tests via httpx AsyncClient.
 **Acceptance:** OpenAPI at `/docs` complete and accurate; two endpoint
 results verified by hand-run SQL; invalid date params → 422 not 500.
 
-### [ ] 2.2 Persona endpoints
+### [x] 2.2 Persona endpoints
 **Goal:** Everything the three dashboards need (personas from assignment).
 **Deliverables:**
 - Manager: adoption by practice/level/location, active users over time,
