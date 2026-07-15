@@ -184,7 +184,7 @@ replayer service: reads JSONL, flattens to layer-3 events, publishes to topic
 **Acceptance:** `docker compose up redpanda replayer` streams; `rpk topic
 consume telemetry.events` shows valid event JSON at expected rate.
 
-### [ ] 5.2 Consumer inside FastAPI + SSE
+### [x] 5.2 Consumer inside FastAPI + SSE
 **Goal:** Live ingestion + push to browser, honoring single-writer.
 **Deliverables:** background consumer task in the FastAPI lifespan (same
 ingestion module as batch — CLAUDE.md rule 5), incremental DuckDB inserts

@@ -369,3 +369,30 @@ events (local) then 500 via the **compose replayer service** (built image →
 `redpanda:9092`) left the topic at high-watermark 800; `rpk topic consume
 telemetry.events` shows valid layer-3 JSON keyed by log id with `_id` present.
 Backend 72 tests; ruff + mypy clean.
+
+---
+
+## Step 5.2 — In-process consumer + SSE (optional: streaming)
+
+**Built:** `app/streaming/consumer.py` — a background thread (started in the
+FastAPI lifespan when `STREAM_ENABLED=1`) that polls `telemetry.events`, parses
+each message with the SAME `validate_event` path as batch, and inserts
+idempotently via the shared loader; `LiveStats` rolling aggregates; graceful
+degradation (broker down → warn + exponential backoff, API keeps serving batch
+data). `/api/v1/stream` SSE endpoint broadcasts the aggregates. The API now opens
+DuckDB read-write only in streaming mode (single writer, ADR-0001). 8 tests.
+
+**Problems / fixes:**
+- The SSE test hung: `request.is_disconnected()` awaits a receive that never
+  arrives under ASGITransport, deadlocking before the first yield. Removed the
+  poll (the server cancels the generator on disconnect) and tested a pure
+  `build_payload()` helper + route registration instead of consuming the stream.
+- `confluent_kafka` `msg.value()` is `bytes | None`; guarded before parsing.
+
+**Acceptance evidence (live, fresh DB):** consumer drained the 800-message topic
+to **122 api_request rows** (dedup on `log_event_id`); replaying 500 duplicate
+messages left it at **122** — the idempotency test passes. SSE `/stream` emitted
+live aggregates (events_total 800, cost_today $7.60). Killing Redpanda kept
+`/health` at 200 and `meta` serving batch data; restarting it and publishing 200
+new events resumed consumption (rows 122 → 175). Backend 80 tests; ruff + mypy
+clean.
