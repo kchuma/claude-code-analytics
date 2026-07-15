@@ -195,7 +195,7 @@ down (API still serves batch data; log a warning, retry with backoff).
 full topic a second time: row counts unchanged. Kill Redpanda mid-run:
 API stays up; restart: consumption resumes.
 
-### [ ] 5.3 Live dashboard view
+### [x] 5.3 Live dashboard view
 **Deliverables:** "Live" view: ticking events/min sparkline, running cost
 counter, live model-mix, anomaly alert toast; SSE reconnect logic; "replay
 finished" state.

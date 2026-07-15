@@ -182,6 +182,17 @@ export interface SeasonalityPoint {
   resid: number | null
 }
 
+export interface LiveSnapshot {
+  events_per_min: number
+  events_total: number
+  cost_today: number
+  last_model: string | null
+  last_event_ts: string | null
+  last_anomaly: string | null
+  model_mix: Record<string, number>
+  streaming: boolean
+}
+
 export interface HistoryPoint {
   day: string
   cost: number

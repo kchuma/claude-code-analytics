@@ -50,6 +50,7 @@ class LiveStats:
     last_model: str | None = None
     last_event_ts: str | None = None
     last_anomaly: str | None = None
+    model_counts: dict[str, int] = field(default_factory=dict)
 
     def record(self, event: ParsedEvent) -> None:
         with self.lock:
@@ -63,6 +64,7 @@ class LiveStats:
             if isinstance(event, ApiRequest):
                 self.cost_today += event.cost_usd
                 self.last_model = event.model
+                self.model_counts[event.model] = self.model_counts.get(event.model, 0) + 1
                 if event.cost_usd > 0.5:  # lightweight live outlier flag
                     self.last_anomaly = f"{event.user_email}: ${event.cost_usd:.2f} ({event.model})"
 
@@ -77,6 +79,7 @@ class LiveStats:
                 "last_model": self.last_model,
                 "last_event_ts": self.last_event_ts,
                 "last_anomaly": self.last_anomaly,
+                "model_mix": dict(self.model_counts),
             }
 
 

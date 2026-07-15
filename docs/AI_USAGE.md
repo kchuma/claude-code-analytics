@@ -396,3 +396,24 @@ live aggregates (events_total 800, cost_today $7.60). Killing Redpanda kept
 `/health` at 200 and `meta` serving batch data; restarting it and publishing 200
 new events resumed consumption (rows 122 → 175). Backend 80 tests; ruff + mypy
 clean.
+
+---
+
+## Step 5.3 — Live dashboard view (optional: streaming)
+
+**Built:** `src/hooks/useSSE.ts` (EventSource with auto-reconnect + `connected`
+state) and a rebuilt `LiveView`: status chip (Live / Reconnecting / Replay
+finished / Streaming disabled), events-per-min rolling sparkline, events-total &
+cost-today counters, live model-mix donut, and an anomaly alert banner. Extended
+`LiveStats` with a live `model_mix`.
+
+**Problems / fixes:**
+- MUI 9 `Stack` rejects `alignItems` as a prop (like `flexWrap` earlier) → moved
+  it to `sx`.
+
+**Acceptance evidence:** the SSE view updates every 2s (verified during the 5.2
+live run: events_per_min/total, cost, model all moved). **DB totals after a full
+streaming replay equal the batch ingest exactly:** streaming the entire 454,428-
+event file into a fresh DB yielded **118014 api_requests and $6001.43** — identical
+to the batch numbers. Frontend build clean + 5 tests; backend 80 tests, ruff +
+mypy clean.

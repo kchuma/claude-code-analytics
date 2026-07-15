@@ -13,10 +13,10 @@ from app.streaming.consumer import LiveStats
 
 router = APIRouter(tags=["stream"])
 
-_DISABLED = {
+_DISABLED: dict[str, object] = {
     "events_per_min": 0, "events_total": 0, "cost_today": 0.0,
     "last_model": None, "last_event_ts": None, "last_anomaly": None,
-    "streaming": False,
+    "model_mix": {}, "streaming": False,
 }
 
 
