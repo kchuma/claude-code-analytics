@@ -226,3 +226,22 @@ class AnomalyRow(BaseModel):
     off_hours_share: float
     score: float
     reason: str
+
+
+class HistoryPoint(BaseModel):
+    day: date
+    cost: float
+
+
+class ForecastPoint(BaseModel):
+    day: date
+    forecast: float
+    lower: float
+    upper: float
+
+
+class CostForecast(BaseModel):
+    history: list[HistoryPoint]
+    forecast: list[ForecastPoint]
+    backtest_mape: float | None
+    horizon: int

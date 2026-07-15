@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.errors import register_error_handlers
-from app.api.routes import devex, finops, manager, meta, metrics, ml, stats
+from app.api.routes import devex, finops, forecast, manager, meta, metrics, ml, stats
 from app.config import get_settings
 from app.db import connect
 
@@ -51,4 +51,5 @@ def create_app() -> FastAPI:
     app.include_router(devex.router, prefix=API_PREFIX)
     app.include_router(stats.router, prefix=API_PREFIX)
     app.include_router(ml.router, prefix=API_PREFIX)
+    app.include_router(forecast.router, prefix=API_PREFIX)
     return app

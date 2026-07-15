@@ -163,7 +163,7 @@ anomalies with drill-down to the user's day. ADR `0006-isolationforest.md`.
 human inspects top-3 anomalies and confirms they're visibly unusual in the
 raw data; test with an injected synthetic spike flags it.
 
-### [ ] 4.2 Cost forecasting
+### [x] 4.2 Cost forecasting
 **Goal:** Daily total-cost forecast with weekly seasonality.
 **Deliverables:** Holt-Winters (statsmodels) on daily cost, 14-day forecast
 with confidence band, backtest (last 7 days held out, MAPE reported),

@@ -182,6 +182,25 @@ export interface SeasonalityPoint {
   resid: number | null
 }
 
+export interface HistoryPoint {
+  day: string
+  cost: number
+}
+
+export interface ForecastPoint {
+  day: string
+  forecast: number
+  lower: number
+  upper: number
+}
+
+export interface CostForecast {
+  history: HistoryPoint[]
+  forecast: ForecastPoint[]
+  backtest_mape: number | null
+  horizon: number
+}
+
 export interface AnomalyRow {
   user_email: string
   day: string

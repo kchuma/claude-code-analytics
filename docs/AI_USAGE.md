@@ -320,3 +320,26 @@ scores/count, tested); an injected synthetic spike is flagged (tested). On the
 real DB it flags 299 user-days; the top ones are unmistakably unusual — e.g.
 2026-01-17 morgan.kim 351 requests (+14.9σ), $19.02 (+15.3σ). Full backend suite
 63 passed; ruff + mypy clean; frontend build + 5 tests green.
+
+---
+
+## Step 4.2 — Cost forecasting (optional enhancement)
+
+**Built:** `app/analytics/forecast.py` — Holt-Winters (statsmodels
+`ExponentialSmoothing`, additive trend + period-7 seasonality), 14-day forecast
+with a normal-approx 95% band from residual std, and a 7-day-holdout backtest
+reporting MAPE. `/api/v1/forecast/cost` endpoint; a FinOps "Cost forecast" chart
+overlaying history + forecast + shaded band, with the backtest MAPE surfaced in
+the tooltip. 5 tests.
+
+**Problems / fixes:**
+- statsmodels Holt-Winters has no built-in prediction interval; used a residual-
+  std normal approximation for the band and documented that it's an approximation.
+- ECharts confidence band: implemented with the stacked lower-base + span trick,
+  nulls over the history region so the band only covers the forecast.
+
+**Acceptance evidence:** backtest **MAPE = 11.3%** on the real 60-day series
+(reported honestly here and shown in the chart tooltip); the 14-day forecast
+carries the weekly structure (e.g. 2026-02-01 ≈ $101, band ±$32). Tests assert
+band ordering (lower ≤ forecast ≤ upper), seasonality spread, and a reasonable
+MAPE. Backend 68 tests; ruff + mypy clean; frontend build + 5 tests green.

@@ -4,6 +4,7 @@ import type {
   ActiveUsersPoint,
   AdoptionRow,
   AnomalyRow,
+  CostForecast,
   CacheEfficiency,
   CliVersionRow,
   CostByRow,
@@ -131,4 +132,5 @@ export const api = {
 
   anomalies: (limit: number, s?: AbortSignal) =>
     apiGet<AnomalyRow[]>('/ml/anomalies', {}, { limit }, s),
+  costForecast: (s?: AbortSignal) => apiGet<CostForecast>('/forecast/cost', {}, {}, s),
 }

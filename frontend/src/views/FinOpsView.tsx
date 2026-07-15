@@ -13,6 +13,7 @@ import type { EChartsOption } from 'echarts'
 import { api } from '../api/client'
 import type {
   CostByRow,
+  CostForecast,
   CostPoint,
   EffectiveCost,
   ErrorByStatusRow,
@@ -71,6 +72,55 @@ export function FinOpsView() {
   const volume = useApi((s) => api.volumeOverTime(filters, s), [filters])
   const errors = useApi((s) => api.errorByStatus(filters, s), [filters])
   const anomalies = useApi((s) => api.anomalies(15, s), [])
+  const forecast = useApi((s) => api.costForecast(s), [])
+
+  const forecastOpt = (f: CostForecast): EChartsOption => {
+    const x = [...f.history.map((h) => h.day), ...f.forecast.map((p) => p.day)]
+    const hist: (number | null)[] = [
+      ...f.history.map((h) => Number(h.cost.toFixed(2))),
+      ...f.forecast.map(() => null),
+    ]
+    const fc: (number | null)[] = [
+      ...f.history.map(() => null),
+      ...f.forecast.map((p) => Number(p.forecast.toFixed(2))),
+    ]
+    const lowerBase: (number | null)[] = [
+      ...f.history.map(() => null),
+      ...f.forecast.map((p) => Number(p.lower.toFixed(2))),
+    ]
+    const span: (number | null)[] = [
+      ...f.history.map(() => null),
+      ...f.forecast.map((p) => Number((p.upper - p.lower).toFixed(2))),
+    ]
+    const mape = f.backtest_mape === null ? 'n/a' : `${(f.backtest_mape * 100).toFixed(1)}%`
+    interface TP { axisValue?: string; seriesName?: string; value?: number | null }
+    return {
+      tooltip: {
+        trigger: 'axis',
+        formatter: (raw: unknown) => {
+          const arr = raw as TP[]
+          const head = arr[0]?.axisValue ?? ''
+          const lines = arr
+            .filter((p) => (p.seriesName === 'History' || p.seriesName === 'Forecast') && p.value != null)
+            .map((p) => `${p.seriesName}: $${p.value}`)
+          return `${head}<br/>${lines.join('<br/>')}<br/><i>backtest MAPE: ${mape}</i>`
+        },
+      },
+      legend: { data: ['History', 'Forecast'], textStyle: { color: c.text } },
+      grid: { left: 52, right: 16, top: 34, bottom: 40 },
+      xAxis: { type: 'category', data: x, ...axisStyle(theme) },
+      yAxis: { type: 'value', name: 'USD/day', ...axisStyle(theme) },
+      series: [
+        { name: 'History', type: 'line', data: hist, showSymbol: false, itemStyle: { color: c.series[0] } },
+        { name: 'Forecast', type: 'line', data: fc, showSymbol: false,
+          lineStyle: { type: 'dashed', color: c.series[2] }, itemStyle: { color: c.series[2] } },
+        { name: 'lower', type: 'line', data: lowerBase, stack: 'conf', showSymbol: false,
+          lineStyle: { opacity: 0 }, silent: true },
+        { name: 'band', type: 'line', data: span, stack: 'conf', showSymbol: false,
+          lineStyle: { opacity: 0 }, areaStyle: { color: c.series[2], opacity: 0.15 }, silent: true },
+      ],
+    }
+  }
 
   const lineOpt = (rows: CostPoint[]): EChartsOption => ({
     tooltip: { trigger: 'axis' },
@@ -132,6 +182,12 @@ export function FinOpsView() {
           </Stack>
         )}
       </AsyncBlock>
+
+      <ChartCard title="Cost forecast (14-day)" subtitle="Holt-Winters with 95% band; MAPE in tooltip">
+        <AsyncBlock state={forecast} empty={(f) => f.history.length === 0}>
+          {(f) => <EChart option={forecastOpt(f)} height={320} />}
+        </AsyncBlock>
+      </ChartCard>
 
       <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap' }}>
         <ChartCard title="Daily cost">
