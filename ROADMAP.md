@@ -140,7 +140,7 @@ spend; cache reads reduce effective cost by ~K%").
 filters; human confirms each chart answers a stated persona question — any
 chart that answers nothing gets cut.
 
-### [ ] 3.3 DevEx view
+### [x] 3.3 DevEx view
 **Deliverables:** tool funnel visualization, success-rate ranked bars
 (Bash visibly lowest), duration percentile chart (log scale — Task vs Read
 spread), hour×weekday ECharts heatmap, session-depth histogram,

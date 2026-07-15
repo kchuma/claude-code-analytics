@@ -276,3 +276,24 @@ and recompute when filters change (each `useApi` depends on the filters object).
 Live smoke on the real DB: adoption (ML Eng $1475 top), top spender
 blake.kim@example.com $94.44, error mix {undefined 774, 429 299, 400 172, …},
 CORS header present. Backend 59 tests, ruff + mypy clean.
+
+---
+
+## Step 3.3 — DevEx view
+
+**Built:** the Developer-Experience dashboard: tool funnel (grouped
+decided/accepted/succeeded bars, top 10), tool success-rate bars (ascending so
+Bash is visibly lowest), duration percentile bars on a **log** y-axis (Task vs
+Read spread), an hour×weekday **heatmap**, session-depth histogram, and
+prompt-length histogram — plus a DevEx insights panel. Every axis is labelled with
+units (events, % success, ms (log), turns, sessions, chars, hour UTC).
+
+**Problems / fixes:**
+- Log-scale duration axis can't plot 0 (some tools have ~0 ms percentiles);
+  clamped values to ≥ 0.1 before charting.
+
+**Acceptance evidence:** `npm run build` clean; 5 Vitest pass. The funnel uses the
+same decided/accepted/succeeded numbers verified in 2.2 (succeeded ≤ accepted ≤
+decided). The heatmap's data is the per-weekday×hour prompt counts, which
+concentrate in 09–17 UTC (business-hours share ~81% from step 1.3). All charts
+carry unit labels.
